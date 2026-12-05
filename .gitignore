@@ -1,5 +1,13 @@
-data/orders.json
-data/policy.json
+@"
+
+# Frontend dependencies and builds
+frontend/node_modules/
+frontend/dist/
+
+# Local database
+nexusai.db
+
+# Python cache
 __pycache__/
 .pytest_cache/
-.env
+"@ | Add-Content .gitignore
