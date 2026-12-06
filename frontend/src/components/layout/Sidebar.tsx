@@ -1,10 +1,13 @@
 
+import { useState } from 'react'
 import {
   MessageSquare,
   Plus,
   Trash2,
   Sparkles,
   PanelLeftClose,
+  Search,
+  X,
 } from 'lucide-react'
 
 import type { Conversation } from '../../services/api'
@@ -24,6 +27,14 @@ function Sidebar({
   onSelectConversation,
   onDeleteConversation,
 }: SidebarProps) {
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const filteredConversations = conversations.filter((conversation) =>
+    (conversation.first_message || 'New conversation')
+      .toLowerCase()
+      .includes(searchQuery.trim().toLowerCase())
+  )
+
   return (
     <aside className="flex h-screen w-72 shrink-0 flex-col border-r border-[#E7E3DD]/10 bg-[#083B3A] text-[#E7E3DD]">
 
@@ -58,6 +69,32 @@ function Sidebar({
         </button>
       </div>
 
+      {/* Conversation Search */}
+      <div className="px-4 pb-4">
+        <div className="flex items-center gap-2 rounded-xl border border-[#E7E3DD]/15 bg-[#1B1B1F]/25 px-3">
+          <Search size={16} className="shrink-0 text-[#E7E3DD]/50" />
+
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Search conversations..."
+            aria-label="Search conversations"
+            className="min-w-0 flex-1 bg-transparent py-3 text-sm text-[#E7E3DD] outline-none placeholder:text-[#E7E3DD]/40"
+          />
+
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="rounded-md p-1 text-[#E7E3DD]/50 transition hover:text-white"
+            >
+              <X size={15} />
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Conversation History */}
       <div className="flex-1 overflow-y-auto px-4">
         <p className="mb-3 px-2 text-xs font-semibold uppercase tracking-wider text-[#E7E3DD]/50">
@@ -68,9 +105,13 @@ function Sidebar({
           <p className="px-2 py-4 text-sm text-[#E7E3DD]/45">
             No conversations yet.
           </p>
+        ) : filteredConversations.length === 0 ? (
+          <p className="px-2 py-4 text-sm text-[#E7E3DD]/45">
+            No matching conversations found.
+          </p>
         ) : (
           <div className="space-y-2">
-            {conversations.map((conversation) => {
+            {filteredConversations.map((conversation) => {
               const active =
                 activeConversationId === conversation.id
 
