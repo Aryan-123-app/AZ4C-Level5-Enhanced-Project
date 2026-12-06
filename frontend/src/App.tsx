@@ -5,6 +5,9 @@ import { X } from 'lucide-react'
 import Sidebar from './components/layout/Sidebar'
 import ChatWindow from './components/chat/ChatWindow'
 
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import AdminLogin from './pages/admin/AdminLogin'
+import AdminDashboard from './pages/admin/AdminDashboard'
 
 import {
   sendMessage,
@@ -18,7 +21,7 @@ import type {
   Conversation,
 } from './services/api'
 
-function App() {
+function CustomerApp() {
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null)
@@ -208,6 +211,25 @@ const handleSendMessage = async (message: string) => {
         />
       </div>
     </div>
+  )
+}
+
+function ProtectedAdminRoute() {
+  const token = sessionStorage.getItem('nexusai_admin_token')
+
+  return token ? <AdminDashboard /> : <Navigate to="/admin" replace />
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<CustomerApp />} />
+        <Route path="/admin" element={<AdminLogin />} />
+        <Route path="/admin/dashboard" element={<ProtectedAdminRoute />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
