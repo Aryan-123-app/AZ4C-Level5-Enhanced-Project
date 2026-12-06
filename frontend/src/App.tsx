@@ -1,8 +1,10 @@
 
 import { useCallback, useEffect, useState } from 'react'
+import { X } from 'lucide-react'
 
 import Sidebar from './components/layout/Sidebar'
 import ChatWindow from './components/chat/ChatWindow'
+
 
 import {
   sendMessage,
@@ -22,6 +24,7 @@ function App() {
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const loadConversations = useCallback(async () => {
     try {
@@ -60,41 +63,53 @@ function App() {
     }
   }
 
-  const handleSendMessage = async (message: string) => {
-    if (loading) return
+  
+const handleSendMessage = async (message: string) => {
+  if (loading) return
 
-    const userMessage: ChatMessage = {
-      role: 'user',
-      content: message,
-    }
-
-    setMessages((previous) => [...previous, userMessage])
-    setLoading(true)
-    setError(null)
-
-    try {
-      const response = await sendMessage(
-        message,
-        activeConversationId ?? undefined
-      )
-
-      const assistantMessage: ChatMessage = {
-        role: 'assistant',
-        content: response.reply,
-      }
-
-      setActiveConversationId(response.conversation_id)
-      setMessages((previous) => [...previous, assistantMessage])
-
-      await loadConversations()
-    } catch (err) {
-      console.error('Failed to send message:', err)
-      setError('Something went wrong. Please try again.')
-      setMessages((previous) => previous.slice(0, -1))
-    } finally {
-      setLoading(false)
-    }
+  const userMessage: ChatMessage = {
+    role: 'user',
+    content: message,
   }
+
+  setMessages((previous) => [...previous, userMessage])
+  setLoading(true)
+  setError(null)
+
+  try {
+    const response = await sendMessage(
+      message,
+      activeConversationId ?? undefined
+    )
+
+    // Attach the database timestamp to the user's message.
+    setMessages((previous) =>
+      previous.map((msg, index) =>
+        index === previous.length - 1
+          ? { ...msg, created_at: response.user_created_at }
+          : msg
+      )
+    )
+
+    const assistantMessage: ChatMessage = {
+      role: 'assistant',
+      content: response.reply,
+      created_at: response.assistant_created_at,
+    }
+
+    setActiveConversationId(response.conversation_id)
+    setMessages((previous) => [...previous, assistantMessage])
+
+    await loadConversations()
+  } catch (err) {
+    console.error('Failed to send message:', err)
+    setError('Something went wrong. Please try again.')
+    setMessages((previous) => previous.slice(0, -1))
+  } finally {
+    setLoading(false)
+  }
+}
+
 
   const handleDeleteConversation = async (id: string) => {
     const confirmed = window.confirm(
@@ -120,14 +135,54 @@ function App() {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#080b16]">
+    <div className="flex h-screen overflow-hidden bg-[#1B1B1F]">
+      
+{/* Desktop Sidebar */}
+<div className="hidden md:flex">
+  <Sidebar
+    conversations={conversations}
+    activeConversationId={activeConversationId}
+    onNewChat={handleNewChat}
+    onSelectConversation={handleSelectConversation}
+    onDeleteConversation={handleDeleteConversation}
+  />
+</div>
+
+{/* Mobile Sidebar */}
+{sidebarOpen && (
+  <div className="fixed inset-0 z-50 md:hidden">
+    <button
+      aria-label="Close navigation"
+      onClick={() => setSidebarOpen(false)}
+      className="absolute inset-0 bg-black/60"
+    />
+
+    <div className="relative h-full w-72">
+      <button
+        onClick={() => setSidebarOpen(false)}
+        aria-label="Close sidebar"
+        className="absolute right-3 top-4 z-10 rounded-lg bg-[#1B1B1F] p-2 text-[#E7E3DD]"
+      >
+        <X size={20} />
+      </button>
+
       <Sidebar
         conversations={conversations}
         activeConversationId={activeConversationId}
-        onNewChat={handleNewChat}
-        onSelectConversation={handleSelectConversation}
+        onNewChat={() => {
+          handleNewChat()
+          setSidebarOpen(false)
+        }}
+        onSelectConversation={(id) => {
+          void handleSelectConversation(id)
+          setSidebarOpen(false)
+        }}
         onDeleteConversation={handleDeleteConversation}
       />
+    </div>
+  </div>
+)}
+
 
       <div className="flex min-w-0 flex-1 flex-col">
         {error && (
@@ -148,6 +203,7 @@ function App() {
         <ChatWindow
           messages={messages}
           loading={loading}
+          onMenuClick={() => setSidebarOpen(true)}
           onSendMessage={handleSendMessage}
         />
       </div>

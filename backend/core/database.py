@@ -51,15 +51,28 @@ def create_conversation(conversation_id, customer_email):
         )
 
 
+
 def save_message(conversation_id, role, content):
     with get_connection() as connection:
-        connection.execute(
+        cursor = connection.execute(
             """
             INSERT INTO messages (conversation_id, role, content)
             VALUES (?, ?, ?)
             """,
             (conversation_id, role, content),
         )
+
+        message_id = cursor.lastrowid
+
+        message = connection.execute(
+            """
+            SELECT created_at
+            FROM messages
+            WHERE id = ?
+            """,
+            (message_id,),
+        ).fetchone()
+
         connection.execute(
             """
             UPDATE conversations
@@ -68,6 +81,9 @@ def save_message(conversation_id, role, content):
             """,
             (conversation_id,),
         )
+
+        return message["created_at"]
+
 
 
 def get_conversation(conversation_id, customer_email):
@@ -85,7 +101,7 @@ def get_conversation(conversation_id, customer_email):
 
         messages = connection.execute(
             """
-            SELECT role, content
+            SELECT role, content, created_at
             FROM messages
             WHERE conversation_id = ?
             ORDER BY id ASC

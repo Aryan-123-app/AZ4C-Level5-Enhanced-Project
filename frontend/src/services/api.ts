@@ -1,16 +1,21 @@
 
 const API_BASE_URL = 'http://127.0.0.1:8000'
 
+
 export interface ChatResponse {
   conversation_id: string
   reply: string
+  user_created_at: string
+  assistant_created_at: string
   actions: string[]
   status: string
 }
 
+
 export interface ChatMessage {
   role: 'user' | 'assistant'
   content: string
+  created_at?: string
 }
 
 export interface Conversation {

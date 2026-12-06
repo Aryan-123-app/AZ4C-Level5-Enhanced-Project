@@ -88,7 +88,7 @@ def chat(request: ChatRequest):
             )
 
         # Save the incoming customer message.
-        save_message(
+        user_created_at = save_message(
             conversation_id,
             "user",
             request.message,
@@ -97,6 +97,7 @@ def chat(request: ChatRequest):
         history.append({
             "role": "user",
             "content": request.message,
+            "created_at": user_created_at,
         })
 
         tools = ToolBox.from_data(customer_email)
@@ -155,7 +156,7 @@ def chat(request: ChatRequest):
             reply = followup_reply
 
         # Save the AI response.
-        save_message(
+        assistant_created_at = save_message(
             conversation_id,
             "assistant",
             reply,
@@ -164,6 +165,8 @@ def chat(request: ChatRequest):
         return {
             "conversation_id": conversation_id,
             "reply": reply,
+            "user_created_at": user_created_at,
+            "assistant_created_at": assistant_created_at,
             "actions": [
                 call.get("tool")
                 for call in tools.calls
