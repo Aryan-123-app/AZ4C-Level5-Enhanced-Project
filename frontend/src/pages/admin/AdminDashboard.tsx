@@ -49,10 +49,7 @@ interface RefundRequest {
   failure_reason?: string
 }
 
-interface RefundsResponse {
-  total: number
-  refunds: RefundRequest[]
-}
+
 
 function AdminDashboard() {
   const navigate = useNavigate()
