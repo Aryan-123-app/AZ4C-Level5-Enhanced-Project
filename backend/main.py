@@ -82,7 +82,10 @@ def chat(request: ChatRequest):
     try:
         # Temporary demo identity.
         # Replace with authenticated identity before production.
-        customer_email = "vivaan.reddy@example.com"
+        customer_email = os.getenv(
+            "DEMO_CUSTOMER_EMAIL",
+            "vivaan.reddy@example.com"
+        )
 
         conversation_id = request.conversation_id
 
@@ -229,7 +232,10 @@ def chat(request: ChatRequest):
 @app.get("/api/conversations/{conversation_id}")
 def conversation_history(conversation_id: str):
     # Temporary demo identity.
-    customer_email = "vivaan.reddy@example.com"
+    customer_email = os.getenv(
+        "DEMO_CUSTOMER_EMAIL",
+        "vivaan.reddy@example.com"
+    )
 
     history = get_conversation(
         conversation_id,
@@ -249,7 +255,10 @@ def conversation_history(conversation_id: str):
 
 @app.get("/api/conversations")
 def conversations_list():
-    customer_email = "vivaan.reddy@example.com"
+    customer_email = os.getenv(
+        "DEMO_CUSTOMER_EMAIL",
+        "vivaan.reddy@example.com"
+    )
 
     conversations = list_conversations(customer_email)
 
@@ -261,7 +270,10 @@ def conversations_list():
     
 @app.delete("/api/conversations/{conversation_id}")
 def remove_conversation(conversation_id: str):
-    customer_email = "vivaan.reddy@example.com"
+    customer_email = os.getenv(
+        "DEMO_CUSTOMER_EMAIL",
+        "vivaan.reddy@example.com"
+    )
 
     deleted = delete_conversation(
         conversation_id,
