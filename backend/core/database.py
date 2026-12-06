@@ -1,9 +1,13 @@
-
+import os
 import sqlite3
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-DATABASE_PATH = BASE_DIR / "nexusai.db"
+
+DATABASE_PATH = Path(
+    os.getenv("DATABASE_PATH", str(BASE_DIR / "nexusai.db"))
+)
+DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 def get_connection():
