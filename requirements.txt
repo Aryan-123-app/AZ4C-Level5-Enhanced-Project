@@ -1,1 +1,7 @@
-pytest
+fastapi==0.165.1
+uvicorn==0.55.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+PyJWT==2.15.1
+pwdlib[argon2]==0.4.2
+pytest==9.2.0

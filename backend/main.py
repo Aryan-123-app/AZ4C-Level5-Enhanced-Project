@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from support.agent import handle
 from support.tools import ToolBox
+
 from backend.core.database import (
     initialize_database,
     create_conversation,
@@ -16,10 +17,14 @@ from backend.core.database import (
     get_conversation,
     list_conversations,
     delete_conversation,
+    create_refund_request,
 )
 
 
+
 from backend.services.conversation_service import generate_followup_reply
+from backend.api.admin import router as admin_router
+
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -37,6 +42,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(admin_router)
 
 
 @app.on_event("startup")
@@ -102,16 +109,42 @@ def chat(request: ChatRequest):
 
         tools = ToolBox.from_data(customer_email)
 
+        
+        queued_refunds = []
+
+        def queue_refund_for_admin(approval_request):
+            refund_request = create_refund_request(
+                customer_email=customer_email,
+                conversation_id=conversation_id,
+                order_id=approval_request["order_id"],
+                amount=approval_request["amount"],
+                reason=approval_request["reason"],
+            )
+
+            queued_refunds.append(refund_request)
+            
+            # Never approve automatically. The agent will not issue
+            # the refund until an admin reviews the request.
+            return False
+
         result = handle(
             conversation=history,
             tools=tools,
-            approve=tools.approver(False),
+            approve=queue_refund_for_admin,
         )
 
         reply = result.get(
             "reply",
             "I couldn't process your request.",
         )
+
+        if queued_refunds:
+            reply = (
+                "Your refund request has been submitted for admin "
+                "review. No refund has been issued yet. "
+                "You will be notified once it has been reviewed."
+            )
+
 
         # Handle simple follow-up questions using verified order data.
         tracking_data = None
