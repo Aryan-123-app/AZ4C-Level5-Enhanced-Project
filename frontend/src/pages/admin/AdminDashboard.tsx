@@ -19,7 +19,7 @@ import {
   getAdminRefunds,
   approveRefund,
   rejectRefund,
-} from '../../services/adminapi'
+} from '../../services/adminApi'
 
 interface DashboardData {
   stats: {

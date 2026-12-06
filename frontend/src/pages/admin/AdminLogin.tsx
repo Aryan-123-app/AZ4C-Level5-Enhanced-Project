@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ShieldCheck, Mail, Lock, LoaderCircle } from 'lucide-react'
-import { adminLogin } from '../../services/adminapi'
+import { adminLogin } from '../../services/adminApi'
 
 function AdminLogin() {
   const navigate = useNavigate()
