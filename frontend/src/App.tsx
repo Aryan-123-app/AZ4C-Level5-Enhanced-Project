@@ -226,11 +226,20 @@ function App() {
       <Routes>
         <Route path="/" element={<CustomerApp />} />
         <Route path="/admin" element={<AdminLogin />} />
-        <Route path="/admin/dashboard" element={<ProtectedAdminRoute />} />
+        <Route
+          path="/admin/login"
+          element={<Navigate to="/admin" replace />}
+        />
+        <Route
+          path="/admin/dashboard"
+          element={<ProtectedAdminRoute />}
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )
 }
+
+
 
 export default App

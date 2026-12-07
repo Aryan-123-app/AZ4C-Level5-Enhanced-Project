@@ -12,6 +12,8 @@ import {
   Menu,
 } from 'lucide-react'
 
+import { Link } from 'react-router-dom'
+
 import type { ChatMessage } from '../../services/api'
 
 interface ChatWindowProps {
@@ -110,12 +112,27 @@ function ChatWindow({
         </div>
 
         {/* AI Status */}
-        <div className="flex shrink-0 items-center gap-2 rounded-full border border-[#083B3A] bg-[#083B3A]/40 px-2.5 py-1.5 sm:px-3">
-          <span className="h-2 w-2 rounded-full bg-[#5D9B83]" />
-          <span className="text-[10px] font-medium text-[#A8CDBB] sm:text-xs">
-            AI Online
-          </span>
-        </div>
+        {/* Header Actions */}
+<div className="flex shrink-0 items-center gap-2 sm:gap-3">
+
+  {/* Admin Panel */}
+  <Link
+    to="/admin"
+    className="flex items-center gap-2 rounded-xl border border-[#8A4E2A]/50 bg-[#5B0D18]/20 px-3 py-2 text-xs font-medium text-[#E7E3DD] transition hover:border-[#C68B63] hover:bg-[#5B0D18]/50 sm:px-4 sm:text-sm"
+  >
+    <User size={16} />
+    <span>Admin</span>
+  </Link>
+
+  {/* AI Status */}
+  <div className="flex items-center gap-2 rounded-full border border-[#083B3A] bg-[#083B3A]/40 px-2.5 py-1.5 sm:px-3">
+    <span className="h-2 w-2 rounded-full bg-[#5D9B83]" />
+    <span className="text-[10px] font-medium text-[#A8CDBB] sm:text-xs">
+      AI Online
+    </span>
+  </div>
+
+</div>
       </header>
 
       {/* Messages */}
@@ -152,7 +169,7 @@ function ChatWindow({
                       type="button"
                       onClick={() => onSendMessage(item.prompt)}
                       disabled={loading}
-                      className="rounded-2xl border border-[#E7E3DD]/10 bg-[#E7E3DD]/[0.025] p-5 text-left transition duration-200 hover:-translate-y-1 hover:border-[#8A4E2A]/60 hover:bg-[#8A4E2A]/10 disabled:opacity-50"
+                      className="rounded-2xl border border-[#E7E3DD]/10 bg-[#E7E3DD]/2.5 p-5 text-left transition duration-200 hover:-translate-y-1 hover:border-[#8A4E2A]/60 hover:bg-[#8A4E2A]/10 disabled:opacity-50"
                     >
                       <Icon size={21} className="mb-4 text-[#C68B63]" />
 
@@ -194,13 +211,13 @@ function ChatWindow({
                     {/* Message and Timestamp */}
                     <div className="flex max-w-[85%] flex-col sm:max-w-[80%]">
                       <div
-                        className={`break-words rounded-2xl px-4 py-3 text-sm leading-7 sm:px-5 sm:py-4 ${
+                        className={`wrap-break-word rounded-2xl px-4 py-3 text-sm leading-7 sm:px-5 sm:py-4 ${
                           isUser
                             ? 'rounded-tr-sm bg-[#5B0D18] text-[#E7E3DD]'
                             : 'rounded-tl-sm border border-[#E7E3DD]/10 bg-[#083B3A]/35 text-[#E7E3DD]'
                         }`}
                       >
-                        <p className="whitespace-pre-wrap break-words">
+                        <p className="whitespace-pre-wrap wrap-break-word">
                           {message.content}
                         </p>
                       </div>
