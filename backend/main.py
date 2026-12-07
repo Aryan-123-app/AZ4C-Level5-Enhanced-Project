@@ -6,6 +6,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from support.tools import DATA, ToolBox
 
 from support.agent import handle
 from support.tools import ToolBox
@@ -54,9 +55,34 @@ app.include_router(admin_router)
 
 
 @app.on_event("startup")
-def startup():
+async def startup():
     initialize_database()
 
+    import json
+
+    orders_path = DATA / "orders.json"
+    exists = orders_path.exists()
+    size = orders_path.stat().st_size if exists else -1
+
+    count = -1
+    has_test_order = False
+
+    if exists:
+        orders = json.loads(orders_path.read_text(encoding="utf-8"))
+        count = len(orders)
+        has_test_order = any(
+            order.get("order_id") == "BL-94834"
+            for order in orders
+        )
+
+    logging.info(
+        "DATA_DIAGNOSTIC path=%s exists=%s size=%s count=%s has_test_order=%s",
+        DATA,
+        exists,
+        size,
+        count,
+        has_test_order,
+    )
 
 class ChatRequest(BaseModel):
     conversation_id: str | None = None
