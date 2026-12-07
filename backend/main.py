@@ -142,6 +142,29 @@ def chat(request: ChatRequest):
             tools=tools,
             approve=queue_refund_for_admin,
         )
+        for call in tools.calls:
+            if call.get("tool") == "lookup_order":
+                lookup_result = call.get("result")
+
+                found = (
+                    isinstance(lookup_result, dict)
+                    and not lookup_result.get("error")
+                )
+
+                owner_matches = (
+                    isinstance(lookup_result, dict)
+                    and not lookup_result.get("error")
+                    and str(lookup_result.get("customer_email", ""))
+                    .strip()
+                    .casefold()
+                    == tools.customer.casefold()
+                )
+
+                logging.info(
+                    "ORDER_DIAGNOSTIC found=%s owner_matches=%s",
+                    found,
+                    owner_matches,
+                )
 
         reply = result.get(
             "reply",
