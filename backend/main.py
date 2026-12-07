@@ -144,6 +144,7 @@ def chat(request: ChatRequest):
         )
         for call in tools.calls:
             if call.get("tool") == "lookup_order":
+                lookup_args = call.get("args", {})
                 lookup_result = call.get("result")
 
                 found = (
@@ -152,16 +153,16 @@ def chat(request: ChatRequest):
                 )
 
                 owner_matches = (
-                    isinstance(lookup_result, dict)
-                    and not lookup_result.get("error")
+                    found
                     and str(lookup_result.get("customer_email", ""))
                     .strip()
                     .casefold()
-                    == tools.customer.casefold()
+                    == tools.customer.strip().casefold()
                 )
 
                 logging.info(
-                    "ORDER_DIAGNOSTIC found=%s owner_matches=%s",
+                    "ORDER_DIAGNOSTIC order_id=%s found=%s owner_matches=%s",
+                    lookup_args.get("order_id"),
                     found,
                     owner_matches,
                 )
